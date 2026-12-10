@@ -39,6 +39,8 @@ const items = [...pub, ...lok]
   .map(({ chapterSlug, title }) => ({ chapterSlug, title }));
 
 const title = props.kind === 'published' ? props.entry.data.title : props.meta.title;
+// Historias de un solo capítulo que se llama como la historia: «Tarsis · Tarsis» sobra.
+const oneShot = title === novelTitle;
 const chapterSlug =
   props.kind === 'published' ? props.entry.data.chapterSlug : props.meta.chapterSlug;
 const rendered = props.kind === 'published' ? await props.entry.render() : null;
@@ -51,7 +53,12 @@ const isLastPublished =
   props.kind === 'published' && props.entry.data.number === lastPublished;
 ---
 
-<BaseLayout title={`${title} — Draveir`}>
+<BaseLayout
+  title={oneShot ? `Leer ${title} — Draveir` : `${title} · ${novelTitle} — Draveir`}
+  description={`${oneShot ? `Lee ${title}` : `${title} de ${novelTitle}`}, por Draveir. ${novel?.data.synopsis ?? ''}`}
+  ogType="article"
+  noindex={novel?.data.hidden ?? false}
+>
   {props.kind === 'published' && <div class="reading-progress" id="reading-progress"></div>}
   <main class="container reading" id="contenido">
     <Breadcrumb items={[

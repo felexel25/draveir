@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatSubtitle, formatMinutes } from './format';
+import { formatSubtitle, formatMinutes, metaDescription } from './format';
 
 describe('formatSubtitle', () => {
   it('da el término culto de los formatos que lo tienen', () => {
@@ -39,5 +39,21 @@ describe('formatMinutes', () => {
   it('más de una hora: horas y minutos', () => {
     expect(formatMinutes(100)).toBe('1 h 40 min');
     expect(formatMinutes(605)).toBe('10 h 5 min');
+  });
+});
+
+describe('metaDescription', () => {
+  it('deja intacto un texto corto y colapsa espacios', () => {
+    expect(metaDescription('Una  historia\ncorta.')).toBe('Una historia corta.');
+  });
+
+  it('recorta en límite de palabra sin pasarse del máximo', () => {
+    const out = metaDescription('palabra '.repeat(40));
+    expect(out.length).toBeLessThanOrEqual(155);
+    expect(out).toMatch(/palabra…$/);
+  });
+
+  it('no deja puntuación colgando antes de los puntos suspensivos', () => {
+    expect(metaDescription('uno dos, tres cuatro', 10)).toBe('uno dos…');
   });
 });
