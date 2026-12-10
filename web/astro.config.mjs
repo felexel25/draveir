@@ -22,6 +22,9 @@ try {
 
 export default defineConfig({
   site: 'https://draveir.com',
+  // Astro 7 cambió el default a 'jsx', que borra el espacio entre etiquetas
+  // inline (<span>a</span> <em>b</em> → «ab»). Se conserva el de Astro 4.
+  compressHTML: true,
   integrations: [
     sitemap({
       filter: (page) =>

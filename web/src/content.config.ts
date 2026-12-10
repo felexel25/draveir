@@ -1,7 +1,13 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+// El id de cada entrada sale del nombre del archivo, que el sync escribe igual
+// al slug: así getEntry('novels', slug) sigue resolviendo.
+const json = (dir: string) => glob({ pattern: '*.json', base: `./src/content/${dir}` });
 
 const sagas = defineCollection({
-  type: 'data',
+  loader: json('sagas'),
   schema: z.object({
     slug: z.string(),
     name: z.string(),
@@ -11,7 +17,7 @@ const sagas = defineCollection({
 });
 
 const phases = defineCollection({
-  type: 'data',
+  loader: json('phases'),
   schema: z.object({
     slug: z.string(),
     name: z.string(),
@@ -24,7 +30,7 @@ const phases = defineCollection({
 });
 
 const novels = defineCollection({
-  type: 'data',
+  loader: json('novels'),
   schema: z.object({
     slug: z.string(),
     title: z.string(),
@@ -47,7 +53,7 @@ const novels = defineCollection({
 });
 
 const chapters = defineCollection({
-  type: 'content',
+  loader: glob({ pattern: '*.md', base: './src/content/chapters' }),
   schema: z.object({
     novelSlug: z.string(),
     number: z.number(),
@@ -58,7 +64,7 @@ const chapters = defineCollection({
 });
 
 const lockedChapters = defineCollection({
-  type: 'data',
+  loader: json('lockedChapters'),
   schema: z.object({
     novelSlug: z.string(),
     number: z.number(),

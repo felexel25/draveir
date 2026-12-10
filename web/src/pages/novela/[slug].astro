@@ -32,7 +32,7 @@ const chapters = [
     chapterSlug: c.data.chapterSlug,
     title: c.data.title,
     locked: false,
-    minutes: readingTime(c.body),
+    minutes: readingTime(c.body ?? ''),
     unlocksAt: '',
     isNew: isFresh(c.data.publishedAt, now),
   })),
