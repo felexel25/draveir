@@ -12,7 +12,21 @@ const PHASES_DB = '84921638-4c16-43b6-bf1f-4daa4e030ee5';
 const token = process.env.NOTION_TOKEN;
 if (!token) throw new Error('Falta NOTION_TOKEN en el entorno.');
 
-const notion = new Client({ auth: token, notionVersion: '2022-06-28' });
+// Notion limita a ~3 req/s y responde 429 con `retry-after` (segundos). El
+// cliente v2 no reintenta solo, así que se envuelve su fetch: cubre también las
+// llamadas de notion-to-md, que usa este mismo cliente.
+const MAX_RETRIES = 5;
+async function fetchWithRetry(url: string, init?: RequestInit): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url, init);
+    if (res.status !== 429 || attempt >= MAX_RETRIES) return res;
+    const wait = Number(res.headers.get('retry-after')) || 2 ** attempt;
+    console.warn(`Notion 429: reintento ${attempt + 1}/${MAX_RETRIES} en ${wait}s`);
+    await new Promise((r) => setTimeout(r, wait * 1000));
+  }
+}
+
+const notion = new Client({ auth: token, notionVersion: '2022-06-28', fetch: fetchWithRetry as any });
 const n2m = new NotionToMarkdown({ notionClient: notion });
 
 async function queryAll(database_id: string, filter?: any): Promise<NotionPage[]> {

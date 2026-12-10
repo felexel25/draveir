@@ -7,6 +7,7 @@ import '@fontsource-variable/inter';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { metaDescription } from '../lib/format';
 
 interface Props {
   title: string;
@@ -17,11 +18,12 @@ interface Props {
 
 const {
   title,
-  description = 'Novelas de fantasía, ciencia ficción, terror cósmico y misterio, por Draveir.',
+  description: rawDescription = 'Novelas de fantasía, ciencia ficción, terror cósmico y misterio, por Draveir.',
   noindex = false,
   ogType = 'website',
 } = Astro.props;
 
+const description = metaDescription(rawDescription);
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astro.url.pathname;
 ---
 
@@ -42,7 +44,11 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : As
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content="es_ES" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={new URL('/og.png', Astro.site ?? Astro.url).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Emblema de Draveir" />
+    <meta name="twitter:card" content="summary_large_image" />
     <slot name="head" />
     <script is:inline>
       // ponytail: corta clic derecho sobre cualquier imagen (Guardar imagen como).
