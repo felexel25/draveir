@@ -1,5 +1,5 @@
 ---
-import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ChapterNav from '../../../components/ChapterNav.astro';
 import Breadcrumb from '../../../components/Breadcrumb.astro';
@@ -43,8 +43,8 @@ const title = props.kind === 'published' ? props.entry.data.title : props.meta.t
 const oneShot = title === novelTitle;
 const chapterSlug =
   props.kind === 'published' ? props.entry.data.chapterSlug : props.meta.chapterSlug;
-const rendered = props.kind === 'published' ? await props.entry.render() : null;
-const minutes = props.kind === 'published' ? readingTime(props.entry.body) : 0;
+const rendered = props.kind === 'published' ? await render(props.entry) : null;
+const minutes = props.kind === 'published' ? readingTime(props.entry.body ?? '') : 0;
 
 // El último capítulo PUBLICADO, aunque exista uno bloqueado por encima: ese es
 // justo el caso "alcanzaste al autor", y también merece el bloque.
